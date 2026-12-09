@@ -1,5 +1,8 @@
 # Changelog
 
+## Version 2.12 – 09.12.2026
+- Besser: Beamer bei Würfel und Münze wirbelt ca. 1 s, dann steht das Ergebnis. Die Würfelart (1/2/3 Würfel, W20, W10) lässt sich direkt in der Beamer-Ansicht umschalten
+
 ## Version 2.11 – 09.12.2026
 - Neu: «🖥 Beamer» auch bei **Einzelperson ziehen**, **Würfel** und **Münze**. Vollbild, nur das Ergebnis gross (bei Einzelperson nur der Name). Klick oder Tipp irgendwo zieht, würfelt oder wirft neu. Bei Einzelperson mit dezentem «↶ Zurück»-Knopf. Auch im Gastmodus
 

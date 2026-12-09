@@ -1,7 +1,7 @@
-// Service Worker Zufallsgenerator (Version 2.11): macht die App installierbar UND offline nutzbar.
+// Service Worker Zufallsgenerator (Version 2.12): macht die App installierbar UND offline nutzbar.
 // Strategie: zuerst Netz (immer frische Version, wenn online), bei Ausfall oder langsamem Netz (4 s) der Zwischenspeicher.
 // Beim Erhöhen der App-Version hier VERSION mitändern, damit der Update-Hinweis erscheint.
-const VERSION = '2.11';
+const VERSION = '2.12';
 const CACHE = 'sekzufall-' + VERSION;
 const FILES = ['./', 'index.html', 'drive-backup.js', 'tailwind.css', 'manifest.webmanifest', 'vendor/lucide.min.js', 'vendor/firebase-app-compat.js', 'vendor/firebase-auth-compat.js', 'vendor/firebase-firestore-compat.js', 'vendor/fonts/inter-latin-wght-normal.woff2', 'icons/icon.svg', 'icons/favicon-32.png', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png'];
 const SCOPE = self.registration.scope;
