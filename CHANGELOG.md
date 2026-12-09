@@ -1,5 +1,8 @@
 # Changelog
 
+## Version 2.11 – 09.12.2026
+- Neu: «🖥 Beamer» auch bei **Einzelperson ziehen**, **Würfel** und **Münze**. Vollbild, nur das Ergebnis gross (bei Einzelperson nur der Name). Klick oder Tipp irgendwo zieht, würfelt oder wirft neu. Bei Einzelperson mit dezentem «↶ Zurück»-Knopf. Auch im Gastmodus
+
 ## Version 2.10 – 25.11.2026
 - Neu: **Offline nutzbar.** Die App wird beim ersten Öffnen zwischengespeichert und startet danach auch ohne Netz (Gast-/Demo-Modus vollständig). Mit Netz kommt immer die neueste Version. Anmelden, Cloud-Daten, Google-Drive-Sicherung und Feedback brauchen weiterhin Netz.
 - Alle Bausteine liegen jetzt in der App statt bei fremden Servern: Design (`tailwind.css`), Icons (Lucide), Firebase und die Schrift Inter (alles in `vendor/`). Es gehen keine IP-Adressen mehr an Google Fonts, Tailwind oder unpkg.

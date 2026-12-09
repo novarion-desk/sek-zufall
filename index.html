@@ -258,10 +258,13 @@
                 <!-- Einzelziehung -->
                 <div id="singleModePanel" class="flex flex-col gap-5">
                     <div id="pickedResultBox" class="min-h-[190px] rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100/70 border border-slate-200/80 flex flex-col items-center justify-center p-6 text-center"></div>
-                    <button type="button" id="pickBtn" onclick="pickRandomStudent()" class="w-full py-4 px-6 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white rounded-2xl text-sm font-extrabold shadow-md shadow-indigo-600/15 transition-all flex items-center justify-center gap-2">
+                    <div class="flex gap-2">
+                    <button type="button" id="pickBtn" onclick="pickRandomStudent()" class="flex-1 py-4 px-6 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white rounded-2xl text-sm font-extrabold shadow-md shadow-indigo-600/15 transition-all flex items-center justify-center gap-2">
                         <i data-lucide="sparkles" class="w-4 h-4"></i>
                         <span>Zufällige Person ziehen</span>
                     </button>
+                    <button type="button" onclick="openBeamer('single')" class="px-5 py-4 rounded-2xl bg-slate-900 text-white text-sm font-extrabold">🖥 Beamer</button>
+                    </div>
                 </div>
 
                 <!-- Gruppen -->
@@ -304,12 +307,12 @@
                             <div class="font-extrabold text-slate-800 text-sm">🎲 Würfel</div>
                             <div class="flex flex-wrap gap-1.5 text-xs font-bold" id="diceKinds"></div>
                             <div id="diceResult" class="min-h-[96px] flex items-center justify-center gap-3 text-5xl font-black text-indigo-700 flex-wrap">–</div>
-                            <button type="button" onclick="rollDice()" class="py-3 rounded-xl bg-indigo-600 text-white font-extrabold text-sm">Würfeln</button>
+                            <div class="flex gap-2"><button type="button" onclick="rollDice()" class="flex-1 py-3 rounded-xl bg-indigo-600 text-white font-extrabold text-sm">Würfeln</button><button type="button" onclick="openBeamer('dice')" class="px-4 py-3 rounded-xl bg-slate-900 text-white font-extrabold text-sm">🖥 Beamer</button></div>
                         </div>
                         <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex flex-col gap-3">
                             <div class="font-extrabold text-slate-800 text-sm">🪙 Münze</div>
                             <div id="coinResult" class="min-h-[96px] flex items-center justify-center text-4xl font-black text-indigo-700">–</div>
-                            <button type="button" onclick="flipCoin()" class="py-3 rounded-xl bg-indigo-600 text-white font-extrabold text-sm">Werfen</button>
+                            <div class="flex gap-2"><button type="button" onclick="flipCoin()" class="flex-1 py-3 rounded-xl bg-indigo-600 text-white font-extrabold text-sm">Werfen</button><button type="button" onclick="openBeamer('coin')" class="px-4 py-3 rounded-xl bg-slate-900 text-white font-extrabold text-sm">🖥 Beamer</button></div>
                         </div>
                     </div>
                     <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex flex-col gap-3">
@@ -508,7 +511,7 @@
     </div>
 
     <script>
-        const APP_VERSION = '2.10';
+        const APP_VERSION = '2.11';
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
@@ -1827,7 +1830,29 @@ function printGroups() {
 
 /* Beamer-Ansicht */
 let beamerKind = null;
+const BEAMER_TAP_STYLE = 'position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none';
+function beamerHint(t) { return '<div style="position:absolute;top:18px;left:0;right:0;text-align:center;font-size:1rem;opacity:.45;font-weight:600">' + t + '</div>'; }
 function beamerContent(kind) {
+    if (kind === 'single') {
+        const el = document.querySelector('#pickedResultBox .animate-reveal');
+        const t = el ? (el.textContent || '').trim() : '';
+        const end = t === 'Alle waren dran!';
+        const main = t ? '<div style="font-size:' + (end ? 'min(9vw,14vh)' : 'min(14vw,22vh)') + ';font-weight:900;line-height:1.1;word-break:break-word">' + escapeHtml(t) + '</div>' + (end ? '<div style="margin-top:20px;font-size:1.4rem;opacity:.6;font-weight:600">Nächster Klick startet eine neue Runde</div>' : '')
+            : '<div style="font-size:min(8vw,12vh);font-weight:800;opacity:.55">Tippe zum Ziehen</div>';
+        return '<div onclick="beamerTap()" style="' + BEAMER_TAP_STYLE + '">' + beamerHint('Tippen = nächste Person') + main + '</div>' +
+            '<button type="button" onclick="beamerUndo()" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:10;padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;font-weight:700;font-size:.9rem;opacity:' + (undoStack.length ? '.75' : '.25') + '">↶ Zurück</button>';
+    }
+    if (kind === 'dice') {
+        const d = lastDice;
+        const main = d ? '<div style="display:flex;flex-wrap:wrap;gap:24px;justify-content:center">' + d.map(v => '<span class="animate-reveal" style="display:inline-flex;align-items:center;justify-content:center;min-width:min(22vw,24vh);height:min(22vw,24vh);padding:0 24px;border-radius:32px;background:#fff;color:#312e81;font-weight:900;font-size:min(14vw,16vh)">' + v + '</span>').join('') + '</div>' + (d.length > 1 ? '<div style="margin-top:28px;font-size:min(8vw,10vh);font-weight:800;opacity:.8">= ' + d.reduce((a, b) => a + b, 0) + '</div>' : '')
+            : '<div style="font-size:min(8vw,12vh);font-weight:800;opacity:.55">Tippe zum Würfeln</div>';
+        return '<div onclick="beamerTap()" style="' + BEAMER_TAP_STYLE + '">' + beamerHint('Tippen = neu würfeln · ' + DICE_KINDS[diceSel][0]) + main + '</div>';
+    }
+    if (kind === 'coin') {
+        const main = lastCoin === null ? '<div style="font-size:min(8vw,12vh);font-weight:800;opacity:.55">Tippe zum Werfen</div>'
+            : '<span class="animate-reveal" style="display:inline-flex;align-items:center;justify-content:center;width:min(60vw,60vh);height:min(60vw,60vh);border-radius:50%;border:12px solid ' + (lastCoin ? '#f59e0b;background:#fde68a;color:#78350f' : '#64748b;background:#e2e8f0;color:#1e293b') + ';font-weight:900;font-size:min(13vw,14vh)">' + (lastCoin ? 'Kopf' : 'Zahl') + '</span>';
+        return '<div onclick="beamerTap()" style="' + BEAMER_TAP_STYLE + '">' + beamerHint('Tippen = neu werfen') + main + '</div>';
+    }
     if (kind === 'groups') {
         const g = lastGeneratedGroups;
         if (!g.length) return null;
@@ -1851,6 +1876,14 @@ function openBeamer(kind) {
     const el = document.documentElement;
     try { if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {}); } catch (e) {}
 }
+function beamerRefresh() { if (!beamerKind) return; const h = beamerContent(beamerKind); if (h !== null) document.getElementById('beamerBody').innerHTML = h; }
+function beamerTap() {
+    if (beamerKind === 'single') pickRandomStudent();
+    else if (beamerKind === 'dice') rollDice();
+    else if (beamerKind === 'coin') flipCoin();
+    beamerRefresh();
+}
+function beamerUndo() { undoLastAction(); beamerRefresh(); }
 function closeBeamer() {
     document.getElementById('beamerOverlay').classList.add('hidden');
     beamerKind = null;
@@ -1861,6 +1894,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && beamerKind
 /* Würfel & Münze */
 const DICE_KINDS = [['1 Würfel', 1, 6], ['2 Würfel', 2, 6], ['3 Würfel', 3, 6], ['W20', 1, 20], ['W10', 1, 10]];
 let diceSel = 0;
+let lastDice = null, lastCoin = null;
 function renderToolsUI() {
     document.getElementById('diceKinds').innerHTML = DICE_KINDS.map((k, i) =>
         `<button type="button" onclick="diceSel=${i};renderToolsUI()" class="px-3 py-2 rounded-xl border ${i === diceSel ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700'}">${k[0]}</button>`).join('');
@@ -1871,11 +1905,13 @@ function renderToolsUI() {
 function rollDice() {
     const k = DICE_KINDS[diceSel], out = [];
     for (let i = 0; i < k[1]; i++) out.push(randomInt(k[2]) + 1);
+    lastDice = out;
     const box = document.getElementById('diceResult');
     box.innerHTML = out.map(v => `<span class="animate-reveal inline-flex items-center justify-center min-w-[3.5rem] h-16 px-3 rounded-2xl bg-white border-2 border-indigo-200 shadow-sm">${v}</span>`).join('') + (out.length > 1 ? `<span class="text-2xl text-slate-500 font-extrabold">= ${out.reduce((a, b) => a + b, 0)}</span>` : '');
 }
 function flipCoin() {
     const head = randomInt(2) === 0;
+    lastCoin = head;
     document.getElementById('coinResult').innerHTML = `<span class="animate-reveal inline-flex items-center justify-center w-24 h-24 rounded-full border-4 ${head ? 'bg-amber-200 border-amber-500 text-amber-900' : 'bg-slate-200 border-slate-500 text-slate-800'}">${head ? 'Kopf' : 'Zahl'}</span>`;
 }
 
@@ -1923,7 +1959,7 @@ function timerBeep() {
     showToast('Zeit ist um!');
 }
 
-function openAppFeedback(){var q=new URLSearchParams({app:'sekzufall',version:'2.10',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/GeR9re?'+q.toString(),'_blank','noopener');}
+function openAppFeedback(){var q=new URLSearchParams({app:'sekzufall',version:'2.11',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/GeR9re?'+q.toString(),'_blank','noopener');}
 
 /* ===== Zurück-Geste (Handy): ein Schritt zurück statt App schliessen ===== */
 (function(){
